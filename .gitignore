@@ -8,3 +8,12 @@ venv/
 *.log
 .DS_Store
 contacts_export.csv
+users.json
+sessions.json
+invites.json
+.secret_key
+frontend/node_modules/
+frontend/dist/
+.env
+frontend/.env
+frontend/.env.local

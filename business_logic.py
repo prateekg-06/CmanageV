@@ -95,13 +95,38 @@ def update_contact(contact_id: str, **fields) -> Contact:
     for key, value in fields.items():
         if key not in allowed:
             raise ValueError(f"'{key}' is not an updatable field.")
-        if key == "category" and value not in VALID_CATEGORIES:
+        if value is None:
+            continue
+        cleaned = value.strip()
+        if key == "name" and not cleaned:
+            raise ValueError("Name cannot be empty.")
+        if key == "email":
+            if not cleaned:
+                raise ValueError("Email cannot be empty.")
+            for other in contacts:
+                if other.id != target.id and other.email.lower() == cleaned.lower():
+                    raise ValueError(f"A contact with email '{cleaned}' already exists (ID: {other.id}).")
+        if key == "category" and cleaned not in VALID_CATEGORIES:
             raise ValueError(f"Category must be one of: {', '.join(VALID_CATEGORIES)}")
-        if value is not None:
-            setattr(target, key, value.strip())
+        setattr(target, key, cleaned)
 
     save_contacts(contacts)
     return target
+
+
+# ──────────────────────────────────────────────
+# SUMMARY
+def get_summary() -> dict:
+    """Return total contact count and per-category breakdown."""
+    contacts = load_contacts()
+    by_category = {cat: 0 for cat in VALID_CATEGORIES}
+    for c in contacts:
+        if c.category in by_category:
+            by_category[c.category] += 1
+    return {
+        "total": len(contacts),
+        "by_category": by_category,
+    }
 
 
 # ──────────────────────────────────────────────
